@@ -236,4 +236,12 @@ def load_master(path: str) -> MaterialMaster:
             invalid += 1
         entries[code] = entry
 
+    if not entries:
+        # 0 条不是“解析成功”：要么表头没对上列，要么旧版本只读到了第一格。
+        # 明确报错，避免界面显示「已解析 / 0 条」却根本无法参与核对。
+        raise ValueError(
+            "物料总表中未解析出任何物料编码（0 条）。请确认表头包含「物料编码 / 编码」列；"
+            "若文件由 ERP 导出且表头正常，请升级到最新版应用后重新上传。"
+        )
+
     return MaterialMaster(entries, columns, header, path, invalid)

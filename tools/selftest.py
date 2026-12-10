@@ -203,6 +203,17 @@ def main() -> int:
           m_bad.count == len(MASTER_ROWS) - 1, str(m_bad.summary()))
     check("维度标记错误时仍能定位编码列", m_bad.columns.get("code") == 1, str(m_bad.columns))
 
+    # 只有表头、没有数据行时不能显示“已解析 0 条”，必须明确报错。
+    empty_master = os.path.join(TMP, "master-empty.xlsx")
+    write_xlsx(empty_master, [MASTER_ROWS[0]])
+    empty_error = ""
+    try:
+        master_mod.load_master(empty_master)
+    except Exception as exc:
+        empty_error = str(exc)
+    check("物料总表 0 条时给出明确错误",
+          "0 条" in empty_error and "编码" in empty_error, empty_error)
+
     print("\n== 2. 基准一致性 ==")
     base = client.post("/api/baseline", json={}).get_json()
     check("基准不一致（PCB 多 1 个无位号元件不影响位号集合）", base["identical"] is True, str(base))
