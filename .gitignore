@@ -18,6 +18,9 @@ config.json
 install.json
 *.lnk
 
+# 发布产物（安装包由 build 生成，不随源码入库）
+dist/
+
 # 输出与临时文件
 outputs/
 *.tmp
